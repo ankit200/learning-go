@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>06. Methods on structs — Learning Go</title>
+    <link rel="stylesheet" href="../style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="topic-layout">
+    <div class="sidebar">
+        <div class="sidebar-brand"><a href="../index.html">Learning <span>Go</span></a></div>
+        <nav class="sidebar-nav">
+            <div class="nav-group">Phase 1 — Basics</div>
+            <a href="01.html">01. Package, main & running a program</a>
+            <a href="02.html">02. Imports</a>
+            <a href="03.html">03. Variables, types & zero values</a>
+            <a href="04.html">04. Syntax essentials</a>
+            <div class="nav-group">Phase 2 — Data & Behavior</div>
+            <a href="05.html">05. Structs</a>
+            <a href="06.html" class="active">06. Methods on structs</a>
+            <a href="07.html">07. Interfaces</a>
+            <a href="08.html">08. Pointers vs values</a>
+            <div class="nav-group">Phase 3 — Control Flow</div>
+            <a href="09.html">09. Control flow</a>
+            <a href="10.html">10. Error handling</a>
+            <div class="nav-group">Phase 4 — Data Structures</div>
+            <a href="11.html">11. Slices</a>
+            <a href="12.html">12. Maps</a>
+            <a href="13.html">13. Strings</a>
+            <div class="nav-group">Phase 5 — Concurrency</div>
+            <a href="14.html">14. Goroutines</a>
+            <a href="15.html">15. Channels</a>
+            <a href="16.html">16. WaitGroup & Mutex</a>
+            <a href="17.html">17. Semaphore pattern</a>
+            <div class="nav-group">Phase 6 — I/O & Systems</div>
+            <a href="18.html">18. File I/O</a>
+            <a href="19.html">19. JSON</a>
+            <a href="20.html">20. Calling REST APIs</a>
+            <a href="21.html">21. Database — Postgres</a>
+            <a href="22.html">22. Configuration</a>
+            <div class="nav-group">Phase 7 — Advanced</div>
+            <a href="23.html">23. Caching</a>
+            <a href="24.html">24. Logging</a>
+            <a href="25.html">25. Project structure</a>
+            <a href="26.html">26. Full code walkthrough</a>
+        </nav>
+    </div>
+    <main class="topic-content">
+        <div class="topic-header">
+            <div class="num">Topic 06</div>
+            <h1>Methods on structs</h1>
+        </div>
+
+<h2>Defining a method</h2>
+
+<p>Methods are functions attached to a type, defined <strong>\1</strong> the struct:</p>
+
+<pre><code>
+func (r policyRow) cloudProvider() string {
+    switch strings.ToLower(r.cloudType) {
+    case "aws":
+        return "aws"
+    case "azure":
+        return "azure"
+    default:
+        return "unknown"
+    }
+}
+</code></pre>
+
+<p>The <code>\1</code> part is the <strong>\1</strong> — it says this method belongs to <code>\1</code>.</p>
+
+<pre><code>
+row := policyRow{cloudType: "aws"}
+provider := row.cloudProvider()   // "aws"
+</code></pre>
+
+<h2>Receiver — like `this` in Java</h2>
+
+<p><code>\1</code> is the instance the method is called on. Convention: short 1-2 letter abbreviation of the type.</p>
+
+<h2>Value receiver vs pointer receiver</h2>
+
+<p><strong>\1</strong> — gets a copy. Cannot modify the original:</p>
+
+<pre><code>
+func (r policyRow) cloudProvider() string { ... }
+</code></pre>
+
+<p><strong>\1</strong> — gets a reference. Can modify the original:</p>
+
+<pre><code>
+func (a *Application) Run() { ... }
+</code></pre>
+
+<p>When to use which:</p>
+<ul>
+<li>**Pointer (<code>\1</code>)** — method modifies the struct, or struct is large</li>
+<li><strong>\1</strong> — method only reads data, struct is small</li>
+</ul>
+
+<p>In practice, most methods use pointer receivers.</p>
+
+<h2>Constructor pattern — `New...()`</h2>
+
+<p>Go has no constructors. Write a function that returns an initialized struct:</p>
+
+<pre><code>
+func NewApplication(cfg ApplicationConfig) (*Application, error) {
+    return &amp;Application{config: cfg}, nil
+}
+</code></pre>
+
+<p>Convention: <code>\1</code> + type name.</p>
+
+<h2>Why methods instead of plain functions?</h2>
+
+<p><code>\1</code> vs <code>\1</code> — both receive the same data, but methods give you:</p>
+
+<p>1. <strong>\1</strong> — a type satisfies an interface by having the right methods. Plain functions don't attach to a type, so they can't satisfy interfaces.</p>
+
+<p>2. <strong>\1</strong> — <code>\1</code> groups behavior with the type. Editor can autocomplete <code>\1</code> to show available methods.</p>
+
+<ul>
+<li><code>\1</code> — standalone function that takes an Application</li>
+<li><code>\1</code> — method that <strong>\1</strong> to Application, enabling interfaces and dot-call syntax</li>
+</ul>
+<div class="nav-buttons"><a href="05.html" class="nav-btn">&larr; 05. Structs</a><a href="07.html" class="nav-btn">07. Interfaces &rarr;</a></div>
+    </main>
+</div>
+</body>
+</html>

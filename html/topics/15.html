@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>15. Channels — Learning Go</title>
+    <link rel="stylesheet" href="../style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="topic-layout">
+    <div class="sidebar">
+        <div class="sidebar-brand"><a href="../index.html">Learning <span>Go</span></a></div>
+        <nav class="sidebar-nav">
+            <div class="nav-group">Phase 1 — Basics</div>
+            <a href="01.html">01. Package, main & running a program</a>
+            <a href="02.html">02. Imports</a>
+            <a href="03.html">03. Variables, types & zero values</a>
+            <a href="04.html">04. Syntax essentials</a>
+            <div class="nav-group">Phase 2 — Data & Behavior</div>
+            <a href="05.html">05. Structs</a>
+            <a href="06.html">06. Methods on structs</a>
+            <a href="07.html">07. Interfaces</a>
+            <a href="08.html">08. Pointers vs values</a>
+            <div class="nav-group">Phase 3 — Control Flow</div>
+            <a href="09.html">09. Control flow</a>
+            <a href="10.html">10. Error handling</a>
+            <div class="nav-group">Phase 4 — Data Structures</div>
+            <a href="11.html">11. Slices</a>
+            <a href="12.html">12. Maps</a>
+            <a href="13.html">13. Strings</a>
+            <div class="nav-group">Phase 5 — Concurrency</div>
+            <a href="14.html">14. Goroutines</a>
+            <a href="15.html" class="active">15. Channels</a>
+            <a href="16.html">16. WaitGroup & Mutex</a>
+            <a href="17.html">17. Semaphore pattern</a>
+            <div class="nav-group">Phase 6 — I/O & Systems</div>
+            <a href="18.html">18. File I/O</a>
+            <a href="19.html">19. JSON</a>
+            <a href="20.html">20. Calling REST APIs</a>
+            <a href="21.html">21. Database — Postgres</a>
+            <a href="22.html">22. Configuration</a>
+            <div class="nav-group">Phase 7 — Advanced</div>
+            <a href="23.html">23. Caching</a>
+            <a href="24.html">24. Logging</a>
+            <a href="25.html">25. Project structure</a>
+            <a href="26.html">26. Full code walkthrough</a>
+        </nav>
+    </div>
+    <main class="topic-content">
+        <div class="topic-header">
+            <div class="num">Topic 15</div>
+            <h1>Channels</h1>
+        </div>
+
+<h2>What is a channel?</h2>
+
+<p>A channel is a typed conduit for sending values between goroutines. It's Go's primary way to communicate between concurrent code.</p>
+
+<h2>Creating a channel</h2>
+
+<pre><code>
+ch := make(chan string)          // unbuffered channel of strings
+ch := make(chan struct{}, 5)     // buffered channel with capacity 5
+</code></pre>
+
+<h2>Sending and receiving</h2>
+
+<pre><code>
+ch &lt;- "hello"     // send a value into the channel
+msg := &lt;-ch       // receive a value from the channel
+</code></pre>
+
+<h2>Unbuffered channels</h2>
+
+<p>A send blocks until another goroutine receives, and vice versa. They synchronize the two goroutines:</p>
+
+<pre><code>
+ch := make(chan string)
+
+go func() {
+    ch &lt;- "done"    // blocks until someone reads
+}()
+
+result := &lt;-ch      // blocks until someone sends
+</code></pre>
+
+<h2>Buffered channels</h2>
+
+<p>Can hold N values before blocking. Sends only block when the buffer is full:</p>
+
+<pre><code>
+ch := make(chan struct{}, 5)
+
+ch &lt;- struct{}{}   // doesn't block (buffer has space)
+ch &lt;- struct{}{}   // still fine
+// ... fills up to 5, then blocks
+</code></pre>
+
+<h2>Direction-restricted channels</h2>
+
+<p>Function parameters can restrict channel direction:</p>
+
+<pre><code>
+func producer(out chan&lt;- string) {   // can only send
+    out &lt;- "data"
+}
+
+func consumer(in &lt;-chan string) {    // can only receive
+    msg := &lt;-in
+}
+</code></pre>
+
+<h2>Closing a channel</h2>
+
+<pre><code>
+close(ch)
+</code></pre>
+
+<p>After closing:</p>
+<ul>
+<li>Sends panic</li>
+<li>Receives return the zero value immediately</li>
+</ul>
+
+<p>Check if a channel is closed:</p>
+
+<pre><code>
+value, ok := &lt;-ch
+if !ok {
+    // channel is closed
+}
+</code></pre>
+
+<h2>Ranging over a channel</h2>
+
+<pre><code>
+for msg := range ch {
+    fmt.Println(msg)
+}
+// loop exits when ch is closed
+</code></pre>
+
+<h2>Channels in your codebase</h2>
+
+<p>The semaphore pattern uses a buffered channel:</p>
+
+<pre><code>
+sem := make(chan struct{}, threads)
+sem &lt;- struct{}{}    // acquire slot (blocks if full)
+&lt;-sem                // release slot
+</code></pre>
+
+<p>This is covered more in Topic 17.</p>
+<div class="nav-buttons"><a href="14.html" class="nav-btn">&larr; 14. Goroutines</a><a href="16.html" class="nav-btn">16. WaitGroup & Mutex &rarr;</a></div>
+    </main>
+</div>
+</body>
+</html>

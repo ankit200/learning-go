@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>17. Semaphore pattern — Learning Go</title>
+    <link rel="stylesheet" href="../style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="topic-layout">
+    <div class="sidebar">
+        <div class="sidebar-brand"><a href="../index.html">Learning <span>Go</span></a></div>
+        <nav class="sidebar-nav">
+            <div class="nav-group">Phase 1 — Basics</div>
+            <a href="01.html">01. Package, main & running a program</a>
+            <a href="02.html">02. Imports</a>
+            <a href="03.html">03. Variables, types & zero values</a>
+            <a href="04.html">04. Syntax essentials</a>
+            <div class="nav-group">Phase 2 — Data & Behavior</div>
+            <a href="05.html">05. Structs</a>
+            <a href="06.html">06. Methods on structs</a>
+            <a href="07.html">07. Interfaces</a>
+            <a href="08.html">08. Pointers vs values</a>
+            <div class="nav-group">Phase 3 — Control Flow</div>
+            <a href="09.html">09. Control flow</a>
+            <a href="10.html">10. Error handling</a>
+            <div class="nav-group">Phase 4 — Data Structures</div>
+            <a href="11.html">11. Slices</a>
+            <a href="12.html">12. Maps</a>
+            <a href="13.html">13. Strings</a>
+            <div class="nav-group">Phase 5 — Concurrency</div>
+            <a href="14.html">14. Goroutines</a>
+            <a href="15.html">15. Channels</a>
+            <a href="16.html">16. WaitGroup & Mutex</a>
+            <a href="17.html" class="active">17. Semaphore pattern</a>
+            <div class="nav-group">Phase 6 — I/O & Systems</div>
+            <a href="18.html">18. File I/O</a>
+            <a href="19.html">19. JSON</a>
+            <a href="20.html">20. Calling REST APIs</a>
+            <a href="21.html">21. Database — Postgres</a>
+            <a href="22.html">22. Configuration</a>
+            <div class="nav-group">Phase 7 — Advanced</div>
+            <a href="23.html">23. Caching</a>
+            <a href="24.html">24. Logging</a>
+            <a href="25.html">25. Project structure</a>
+            <a href="26.html">26. Full code walkthrough</a>
+        </nav>
+    </div>
+    <main class="topic-content">
+        <div class="topic-header">
+            <div class="num">Topic 17</div>
+            <h1>Semaphore pattern</h1>
+        </div>
+
+<h2>The problem</h2>
+
+<p>You have 100 tasks to run concurrently, but you don't want to hit an API or database with all 100 at once. You need to limit to N concurrent goroutines.</p>
+
+<h2>The pattern: buffered channel as semaphore</h2>
+
+<p>A buffered channel with capacity N acts as a semaphore — it only allows N goroutines to proceed at once:</p>
+
+<pre><code>
+threads := 5
+sem := make(chan struct{}, threads)
+var wg sync.WaitGroup
+
+for _, row := range rows {
+    wg.Add(1)
+    sem &lt;- struct{}{}    // acquire — blocks if 5 goroutines are already running
+    go func(r policyRow) {
+        defer wg.Done()
+        defer func() { &lt;-sem }()    // release — frees a slot
+
+        // do work...
+    }(row)
+}
+
+wg.Wait()
+</code></pre>
+
+<h2>How it works</h2>
+
+<p>1. <code>\1</code> — tries to put a value into the channel. If the channel is full (5 items), it <strong>\1</strong> until a slot opens.</p>
+<p>2. <code>\1</code> — removes a value from the channel, freeing a slot for the next goroutine.</p>
+
+<p>The channel buffer acts as a pool of permits — exactly like Java's <code>\1</code>.</p>
+
+<h2>`struct{}{}` — the empty value</h2>
+
+<p><code>\1</code> is a type that takes zero bytes of memory. <code>\1</code> is its literal value. We use it because we don't care about the value — only the act of sending/receiving matters.</p>
+
+<h2>Full example from your code</h2>
+
+<pre><code>
+sem := make(chan struct{}, threads)
+var wg sync.WaitGroup
+var mu sync.Mutex
+successCount, failCount := 0, 0
+
+for _, row := range rows {
+    wg.Add(1)
+    sem &lt;- struct{}{}    // acquire slot
+    go func(r policyRow) {
+        defer wg.Done()
+        defer func() { &lt;-sem }()    // release slot
+
+        recommendation, err := callV3Api(baseUrl, token, r)
+        if err != nil {
+            mu.Lock()
+            failCount++
+            mu.Unlock()
+            return
+        }
+
+        mu.Lock()
+        successCount++
+        mu.Unlock()
+    }(row)
+}
+
+wg.Wait()
+</code></pre>
+
+<h2>The three pieces working together</h2>
+
+<table>
+<tr>
+<th>Component</th>
+<th>Purpose</th>
+</tr>
+<tr>
+<td>`sem` (buffered channel)</td>
+<td>Limits max concurrency to N</td>
+</tr>
+<tr>
+<td>`wg` (WaitGroup)</td>
+<td>Waits for all goroutines to finish</td>
+</tr>
+<tr>
+<td>`mu` (Mutex)</td>
+<td>Protects shared counters from race conditions</td>
+</tr>
+</table>
+
+<h2>Alternative: semaphore inside the goroutine</h2>
+
+<p>Some code acquires inside the goroutine instead of before it:</p>
+
+<pre><code>
+for _, item := range items {
+    wg.Add(1)
+    go func(item Item) {
+        defer wg.Done()
+        sem &lt;- struct{}{}        // acquire inside
+        defer func() { &lt;-sem }()
+
+        // do work...
+    }(item)
+}
+</code></pre>
+
+<p>Difference: this spawns all goroutines immediately (they wait on the semaphore), while the first approach blocks the loop from spawning new goroutines. Both limit concurrency to N.</p>
+<div class="nav-buttons"><a href="16.html" class="nav-btn">&larr; 16. WaitGroup & Mutex</a><a href="18.html" class="nav-btn">18. File I/O &rarr;</a></div>
+    </main>
+</div>
+</body>
+</html>

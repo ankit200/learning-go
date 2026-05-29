@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>14. Goroutines — Learning Go</title>
+    <link rel="stylesheet" href="../style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="topic-layout">
+    <div class="sidebar">
+        <div class="sidebar-brand"><a href="../index.html">Learning <span>Go</span></a></div>
+        <nav class="sidebar-nav">
+            <div class="nav-group">Phase 1 — Basics</div>
+            <a href="01.html">01. Package, main & running a program</a>
+            <a href="02.html">02. Imports</a>
+            <a href="03.html">03. Variables, types & zero values</a>
+            <a href="04.html">04. Syntax essentials</a>
+            <div class="nav-group">Phase 2 — Data & Behavior</div>
+            <a href="05.html">05. Structs</a>
+            <a href="06.html">06. Methods on structs</a>
+            <a href="07.html">07. Interfaces</a>
+            <a href="08.html">08. Pointers vs values</a>
+            <div class="nav-group">Phase 3 — Control Flow</div>
+            <a href="09.html">09. Control flow</a>
+            <a href="10.html">10. Error handling</a>
+            <div class="nav-group">Phase 4 — Data Structures</div>
+            <a href="11.html">11. Slices</a>
+            <a href="12.html">12. Maps</a>
+            <a href="13.html">13. Strings</a>
+            <div class="nav-group">Phase 5 — Concurrency</div>
+            <a href="14.html" class="active">14. Goroutines</a>
+            <a href="15.html">15. Channels</a>
+            <a href="16.html">16. WaitGroup & Mutex</a>
+            <a href="17.html">17. Semaphore pattern</a>
+            <div class="nav-group">Phase 6 — I/O & Systems</div>
+            <a href="18.html">18. File I/O</a>
+            <a href="19.html">19. JSON</a>
+            <a href="20.html">20. Calling REST APIs</a>
+            <a href="21.html">21. Database — Postgres</a>
+            <a href="22.html">22. Configuration</a>
+            <div class="nav-group">Phase 7 — Advanced</div>
+            <a href="23.html">23. Caching</a>
+            <a href="24.html">24. Logging</a>
+            <a href="25.html">25. Project structure</a>
+            <a href="26.html">26. Full code walkthrough</a>
+        </nav>
+    </div>
+    <main class="topic-content">
+        <div class="topic-header">
+            <div class="num">Topic 14</div>
+            <h1>Goroutines</h1>
+        </div>
+
+<h2>What is a goroutine?</h2>
+
+<p>A goroutine is a lightweight thread managed by the Go runtime. They're extremely cheap — you can spawn thousands without issues.</p>
+
+<h2>Starting a goroutine</h2>
+
+<p>Add <code>\1</code> before a function call:</p>
+
+<pre><code>
+go func(r policyRow) {
+    // this runs concurrently
+    recommendation, err := callV3Api(baseUrl, token, r)
+    // ...
+}(row)
+</code></pre>
+
+<p>The <code>\1</code> keyword launches the function in a new goroutine. Execution continues immediately in the calling code — it doesn't wait.</p>
+
+<h2>Goroutines with closures</h2>
+
+<p>The function passed to <code>\1</code> can be an anonymous function (closure):</p>
+
+<pre><code>
+for _, row := range rows {
+    go func(r policyRow) {
+        // r is a copy, safe to use
+        fmt.Println(r.policyId)
+    }(row)   // pass row as argument to avoid closure capture issues
+}
+</code></pre>
+
+<p><strong>\1</strong> Pass loop variables as function arguments. If you capture <code>\1</code> directly from the loop, all goroutines may see the same (last) value.</p>
+
+<h2>Goroutines are not OS threads</h2>
+
+<ul>
+<li>OS threads: heavy (~1MB stack), limited by OS</li>
+<li>Goroutines: lightweight (~2KB stack), managed by Go's scheduler, can have millions</li>
+</ul>
+
+<p>The Go runtime multiplexes goroutines onto a smaller number of OS threads.</p>
+
+<h2>The problem: `main` doesn't wait</h2>
+
+<pre><code>
+func main() {
+    go doWork()
+    // main exits immediately — goroutine may not finish!
+}
+</code></pre>
+
+<p>If <code>\1</code> returns, all goroutines are killed. You need synchronization (WaitGroup, channels) to wait for them — covered in Topics 15 and 16.</p>
+
+<h2>`runtime.NumCPU()`</h2>
+
+<p>Get the number of available CPU cores (useful for tuning parallelism):</p>
+
+<pre><code>
+sem := make(chan struct{}, runtime.NumCPU())
+</code></pre>
+<div class="nav-buttons"><a href="13.html" class="nav-btn">&larr; 13. Strings</a><a href="15.html" class="nav-btn">15. Channels &rarr;</a></div>
+    </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>26. Full code walkthrough — Learning Go</title>
+    <link rel="stylesheet" href="../style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="topic-layout">
+    <div class="sidebar">
+        <div class="sidebar-brand"><a href="../index.html">Learning <span>Go</span></a></div>
+        <nav class="sidebar-nav">
+            <div class="nav-group">Phase 1 — Basics</div>
+            <a href="01.html">01. Package, main & running a program</a>
+            <a href="02.html">02. Imports</a>
+            <a href="03.html">03. Variables, types & zero values</a>
+            <a href="04.html">04. Syntax essentials</a>
+            <div class="nav-group">Phase 2 — Data & Behavior</div>
+            <a href="05.html">05. Structs</a>
+            <a href="06.html">06. Methods on structs</a>
+            <a href="07.html">07. Interfaces</a>
+            <a href="08.html">08. Pointers vs values</a>
+            <div class="nav-group">Phase 3 — Control Flow</div>
+            <a href="09.html">09. Control flow</a>
+            <a href="10.html">10. Error handling</a>
+            <div class="nav-group">Phase 4 — Data Structures</div>
+            <a href="11.html">11. Slices</a>
+            <a href="12.html">12. Maps</a>
+            <a href="13.html">13. Strings</a>
+            <div class="nav-group">Phase 5 — Concurrency</div>
+            <a href="14.html">14. Goroutines</a>
+            <a href="15.html">15. Channels</a>
+            <a href="16.html">16. WaitGroup & Mutex</a>
+            <a href="17.html">17. Semaphore pattern</a>
+            <div class="nav-group">Phase 6 — I/O & Systems</div>
+            <a href="18.html">18. File I/O</a>
+            <a href="19.html">19. JSON</a>
+            <a href="20.html">20. Calling REST APIs</a>
+            <a href="21.html">21. Database — Postgres</a>
+            <a href="22.html">22. Configuration</a>
+            <div class="nav-group">Phase 7 — Advanced</div>
+            <a href="23.html">23. Caching</a>
+            <a href="24.html">24. Logging</a>
+            <a href="25.html">25. Project structure</a>
+            <a href="26.html" class="active">26. Full code walkthrough</a>
+        </nav>
+    </div>
+    <main class="topic-content">
+        <div class="topic-header">
+            <div class="num">Topic 26</div>
+            <h1>Full code walkthrough</h1>
+        </div>
+
+<p>This topic connects all previous concepts by tracing through the two executables end-to-end.</p>
+
+<h2>`cmd/policy_loader/main.go`</h2>
+
+<table>
+<tr>
+<th>Line</th>
+<th>Concept</th>
+<th>Topic</th>
+</tr>
+<tr>
+<td>`package main`</td>
+<td>Executable declaration</td>
+<td>01</td>
+</tr>
+<tr>
+<td>`import (...)`</td>
+<td>Grouped imports, aliases</td>
+<td>02</td>
+</tr>
+<tr>
+<td>`func main()`</td>
+<td>Entry point</td>
+<td>01</td>
+</tr>
+<tr>
+<td>`cfg := policyloader.NewApplicationConfig()`</td>
+<td>Constructor pattern, short declaration</td>
+<td>03, 06</td>
+</tr>
+<tr>
+<td>`app, err := policyloader.NewApplication(cfg)`</td>
+<td>Multiple return values, error handling</td>
+<td>10</td>
+</tr>
+<tr>
+<td>`if err != nil { log.Fatal(...) }`</td>
+<td>Error check pattern</td>
+<td>10</td>
+</tr>
+<tr>
+<td>`app.Run()`</td>
+<td>Method call on struct</td>
+<td>06</td>
+</tr>
+</table>
+
+<h2>`cmd/generate_recommendations/main.go`</h2>
+
+<table>
+<tr>
+<th>Line</th>
+<th>Concept</th>
+<th>Topic</th>
+</tr>
+<tr>
+<td>`type policyRow struct {...}`</td>
+<td>Struct definition, unexported</td>
+<td>05, 04</td>
+</tr>
+<tr>
+<td>`type recommendationOutput struct {...}`</td>
+<td>JSON tags</td>
+<td>05, 19</td>
+</tr>
+<tr>
+<td>`func (r policyRow) cloudProvider()`</td>
+<td>Value receiver method</td>
+<td>06</td>
+</tr>
+<tr>
+<td>`cfg.RecommendationApiThreads`</td>
+<td>Config struct access</td>
+<td>22</td>
+</tr>
+<tr>
+<td>`rows, err := loadCsv(...)`</td>
+<td>Error handling, CSV reading</td>
+<td>10, 18</td>
+</tr>
+<tr>
+<td>`os.MkdirAll(...)`</td>
+<td>Directory creation</td>
+<td>18</td>
+</tr>
+<tr>
+<td>`sem := make(chan struct{}, threads)`</td>
+<td>Semaphore channel</td>
+<td>17</td>
+</tr>
+<tr>
+<td>`var wg sync.WaitGroup`</td>
+<td>WaitGroup</td>
+<td>16</td>
+</tr>
+<tr>
+<td>`var mu sync.Mutex`</td>
+<td>Mutex for shared counters</td>
+<td>16</td>
+</tr>
+<tr>
+<td>`for _, row := range rows`</td>
+<td>Range loop</td>
+<td>09</td>
+</tr>
+<tr>
+<td>`wg.Add(1)`</td>
+<td>Increment WaitGroup</td>
+<td>16</td>
+</tr>
+<tr>
+<td>`sem <- struct{}{}`</td>
+<td>Acquire semaphore slot</td>
+<td>17</td>
+</tr>
+<tr>
+<td>`go func(r policyRow) {...}(row)`</td>
+<td>Goroutine with closure</td>
+<td>14</td>
+</tr>
+<tr>
+<td>`defer wg.Done()`</td>
+<td>Defer + WaitGroup</td>
+<td>09, 16</td>
+</tr>
+<tr>
+<td>`defer func() { <-sem }()`</td>
+<td>Release semaphore</td>
+<td>17</td>
+</tr>
+<tr>
+<td>`callV3Api(...)`</td>
+<td>HTTP request, JSON parsing</td>
+<td>20, 19</td>
+</tr>
+<tr>
+<td>`mu.Lock(); successCount++; mu.Unlock()`</td>
+<td>Protected counter</td>
+<td>16</td>
+</tr>
+<tr>
+<td>`writeJSON(outPath, out)`</td>
+<td>Marshal + file write</td>
+<td>19, 18</td>
+</tr>
+<tr>
+<td>`wg.Wait()`</td>
+<td>Wait for completion</td>
+<td>16</td>
+</tr>
+</table>
+
+<h2>`internal/policy_loader/loader.go`</h2>
+
+<table>
+<tr>
+<th>Concept</th>
+<th>Topic</th>
+</tr>
+<tr>
+<td>`type Loader struct {...}`</td>
+<td>Struct with many fields</td>
+<td>05</td>
+</tr>
+<tr>
+<td>`sync.Once` fields</td>
+<td>Lazy caching</td>
+<td>23</td>
+</tr>
+<tr>
+<td>`*sql.Tx` field</td>
+<td>Database transaction</td>
+<td>21</td>
+</tr>
+<tr>
+<td>`func (l *Loader) BeginSyncTx()`</td>
+<td>Pointer receiver method</td>
+<td>06</td>
+</tr>
+<tr>
+<td>`func NewLoader(...) (*Loader, error)`</td>
+<td>Constructor pattern</td>
+<td>06</td>
+</tr>
+<tr>
+<td>`l.syncTx.Prepare(pq.CopyIn(...))`</td>
+<td>Bulk insert</td>
+<td>21</td>
+</tr>
+<tr>
+<td>`filepath.WalkDir(...)`</td>
+<td>Directory traversal</td>
+<td>18</td>
+</tr>
+<tr>
+<td>`json.Marshal / Unmarshal`</td>
+<td>JSON handling</td>
+<td>19</td>
+</tr>
+<tr>
+<td>Semaphore + WaitGroup in `readCustomPoliciesFromDirs`</td>
+<td>Parallel processing</td>
+<td>14, 16, 17</td>
+</tr>
+<tr>
+<td>`strings.ToLower`, `strings.Split`, etc.</td>
+<td>String manipulation</td>
+<td>13</td>
+</tr>
+<tr>
+<td>Maps for lookups</td>
+<td>Maps</td>
+<td>12</td>
+</tr>
+<tr>
+<td>Slices for collections</td>
+<td>Slices</td>
+<td>11</td>
+</tr>
+</table>
+
+<h2>`internal/policy_loader/config.go`</h2>
+
+<table>
+<tr>
+<th>Concept</th>
+<th>Topic</th>
+</tr>
+<tr>
+<td>`yaml` struct tags</td>
+<td>Configuration binding</td>
+<td>22</td>
+</tr>
+<tr>
+<td>`flag.StringVar` / `flag.Parse()`</td>
+<td>Command-line flags</td>
+<td>22</td>
+</tr>
+<tr>
+<td>`const DefaultConfigPath = "..."`</td>
+<td>Constants</td>
+<td>03</td>
+</tr>
+<tr>
+<td>Methods on config struct</td>
+<td>Methods</td>
+<td>06</td>
+</tr>
+</table>
+<div class="nav-buttons"><a href="25.html" class="nav-btn">&larr; 25. Project structure</a><span></span></div>
+    </main>
+</div>
+</body>
+</html>

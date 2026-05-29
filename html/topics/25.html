@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>25. Project structure — Learning Go</title>
+    <link rel="stylesheet" href="../style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="topic-layout">
+    <div class="sidebar">
+        <div class="sidebar-brand"><a href="../index.html">Learning <span>Go</span></a></div>
+        <nav class="sidebar-nav">
+            <div class="nav-group">Phase 1 — Basics</div>
+            <a href="01.html">01. Package, main & running a program</a>
+            <a href="02.html">02. Imports</a>
+            <a href="03.html">03. Variables, types & zero values</a>
+            <a href="04.html">04. Syntax essentials</a>
+            <div class="nav-group">Phase 2 — Data & Behavior</div>
+            <a href="05.html">05. Structs</a>
+            <a href="06.html">06. Methods on structs</a>
+            <a href="07.html">07. Interfaces</a>
+            <a href="08.html">08. Pointers vs values</a>
+            <div class="nav-group">Phase 3 — Control Flow</div>
+            <a href="09.html">09. Control flow</a>
+            <a href="10.html">10. Error handling</a>
+            <div class="nav-group">Phase 4 — Data Structures</div>
+            <a href="11.html">11. Slices</a>
+            <a href="12.html">12. Maps</a>
+            <a href="13.html">13. Strings</a>
+            <div class="nav-group">Phase 5 — Concurrency</div>
+            <a href="14.html">14. Goroutines</a>
+            <a href="15.html">15. Channels</a>
+            <a href="16.html">16. WaitGroup & Mutex</a>
+            <a href="17.html">17. Semaphore pattern</a>
+            <div class="nav-group">Phase 6 — I/O & Systems</div>
+            <a href="18.html">18. File I/O</a>
+            <a href="19.html">19. JSON</a>
+            <a href="20.html">20. Calling REST APIs</a>
+            <a href="21.html">21. Database — Postgres</a>
+            <a href="22.html">22. Configuration</a>
+            <div class="nav-group">Phase 7 — Advanced</div>
+            <a href="23.html">23. Caching</a>
+            <a href="24.html">24. Logging</a>
+            <a href="25.html" class="active">25. Project structure</a>
+            <a href="26.html">26. Full code walkthrough</a>
+        </nav>
+    </div>
+    <main class="topic-content">
+        <div class="topic-header">
+            <div class="num">Topic 25</div>
+            <h1>Project structure</h1>
+        </div>
+
+<h2>`go.mod` — the module file</h2>
+
+<p>Every Go project has a <code>\1</code> at its root:</p>
+
+<pre><code>
+module core42.ai/policy-db-sync
+
+go 1.21
+
+require (
+    github.com/lib/pq v1.10.9
+    go.uber.org/zap v1.27.0
+    gopkg.in/yaml.v2 v2.4.0
+)
+</code></pre>
+
+<ul>
+<li><code>\1</code> — the module path (used as the base for all import paths in this project)</li>
+<li><code>\1</code> — minimum Go version</li>
+<li><code>\1</code> — dependencies and their versions</li>
+</ul>
+
+<h2>`go.sum` — lockfile</h2>
+
+<p>Auto-generated. Contains checksums of all dependencies for reproducible builds. Never edit manually.</p>
+
+<h2>Typical project layout</h2>
+
+<pre><code>
+policy_db_sync/
+├── go.mod
+├── go.sum
+├── cmd/
+│   ├── policy_loader/
+│   │   └── main.go              ← executable 1
+│   └── generate_recommendations/
+│       └── main.go              ← executable 2
+└── internal/
+    ├── policy_loader/
+    │   ├── loader.go            ← business logic
+    │   ├── config.go            ← configuration struct
+    │   └── application.go       ← app wiring
+    ├── postgres/
+    │   └── connection.go        ← DB connection
+    └── utils/
+        └── utils.go             ← shared helpers
+</code></pre>
+
+<h2>`cmd/` — entry points</h2>
+
+<p>Each subdirectory is a separate executable with its own <code>\1</code> and <code>\1</code>.</p>
+
+<h2>`internal/` — private packages</h2>
+
+<p>Packages under <code>\1</code> can only be imported by code within the same module. The Go compiler enforces this — external modules cannot import your internal packages.</p>
+
+<p>This is Go's way of keeping implementation details private.</p>
+
+<h2>`pkg/` (not in your project, but common)</h2>
+
+<p>Some projects use <code>\1</code> for packages meant to be imported by external projects. No compiler enforcement — just convention.</p>
+
+<h2>Import paths follow directory structure</h2>
+
+<p>Your module is <code>\1</code>. Import paths build on that:</p>
+
+<pre><code>
+import "core42.ai/policy-db-sync/internal/policy_loader"
+import "core42.ai/policy-db-sync/internal/postgres"
+import "core42.ai/policy-db-sync/internal/utils"
+</code></pre>
+
+<h2>One package per directory</h2>
+
+<ul>
+<li>All <code>\1</code> files in a directory must declare the same <code>\1</code> name</li>
+<li>The package name is usually the last segment of the directory (<code>\1</code>, <code>\1</code>, <code>\1</code>)</li>
+<li>Exception: <code>\1</code> directories use <code>\1</code></li>
+</ul>
+
+<h2>Managing dependencies</h2>
+
+<pre><code>
+go mod tidy          # add missing, remove unused dependencies
+go mod download      # download all dependencies
+go get github.com/lib/pq   # add a new dependency
+</code></pre>
+
+<h2>Building</h2>
+
+<pre><code>
+go build ./cmd/policy_loader/          # build one executable
+go build ./...                          # build everything
+go test ./...                           # test everything
+</code></pre>
+
+<p>The <code>\1</code> pattern means "this directory and all subdirectories."</p>
+<div class="nav-buttons"><a href="24.html" class="nav-btn">&larr; 24. Logging</a><a href="26.html" class="nav-btn">26. Full code walkthrough &rarr;</a></div>
+    </main>
+</div>
+</body>
+</html>

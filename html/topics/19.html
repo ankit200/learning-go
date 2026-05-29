@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>19. JSON — Learning Go</title>
+    <link rel="stylesheet" href="../style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="topic-layout">
+    <div class="sidebar">
+        <div class="sidebar-brand"><a href="../index.html">Learning <span>Go</span></a></div>
+        <nav class="sidebar-nav">
+            <div class="nav-group">Phase 1 — Basics</div>
+            <a href="01.html">01. Package, main & running a program</a>
+            <a href="02.html">02. Imports</a>
+            <a href="03.html">03. Variables, types & zero values</a>
+            <a href="04.html">04. Syntax essentials</a>
+            <div class="nav-group">Phase 2 — Data & Behavior</div>
+            <a href="05.html">05. Structs</a>
+            <a href="06.html">06. Methods on structs</a>
+            <a href="07.html">07. Interfaces</a>
+            <a href="08.html">08. Pointers vs values</a>
+            <div class="nav-group">Phase 3 — Control Flow</div>
+            <a href="09.html">09. Control flow</a>
+            <a href="10.html">10. Error handling</a>
+            <div class="nav-group">Phase 4 — Data Structures</div>
+            <a href="11.html">11. Slices</a>
+            <a href="12.html">12. Maps</a>
+            <a href="13.html">13. Strings</a>
+            <div class="nav-group">Phase 5 — Concurrency</div>
+            <a href="14.html">14. Goroutines</a>
+            <a href="15.html">15. Channels</a>
+            <a href="16.html">16. WaitGroup & Mutex</a>
+            <a href="17.html">17. Semaphore pattern</a>
+            <div class="nav-group">Phase 6 — I/O & Systems</div>
+            <a href="18.html">18. File I/O</a>
+            <a href="19.html" class="active">19. JSON</a>
+            <a href="20.html">20. Calling REST APIs</a>
+            <a href="21.html">21. Database — Postgres</a>
+            <a href="22.html">22. Configuration</a>
+            <div class="nav-group">Phase 7 — Advanced</div>
+            <a href="23.html">23. Caching</a>
+            <a href="24.html">24. Logging</a>
+            <a href="25.html">25. Project structure</a>
+            <a href="26.html">26. Full code walkthrough</a>
+        </nav>
+    </div>
+    <main class="topic-content">
+        <div class="topic-header">
+            <div class="num">Topic 19</div>
+            <h1>JSON</h1>
+        </div>
+
+<h2>Marshal — Go struct to JSON</h2>
+
+<pre><code>
+data, err := json.Marshal(myStruct)           // compact JSON
+data, err := json.MarshalIndent(v, "", "  ")  // pretty-printed
+</code></pre>
+
+<p>Returns <code>\1</code>. Convert to string with <code>\1</code>.</p>
+
+<h2>Unmarshal — JSON to Go struct</h2>
+
+<pre><code>
+var root map[string]interface{}
+err := json.Unmarshal(respBytes, &amp;root)
+</code></pre>
+
+<p>Pass a pointer (<code>\1</code>) — Unmarshal fills it with parsed data.</p>
+
+<h2>Struct tags control JSON field names</h2>
+
+<pre><code>
+type recommendationOutput struct {
+    PolicyId              string      `json:"policy_id"`
+    ResourceType          string      `json:"resource_type"`
+    CloudProvider         string      `json:"cloud_provider"`
+    RecommendationVersion int         `json:"recommendation_version"`
+    Recommendation        interface{} `json:"recommendation"`
+    CreateAt              time.Time   `json:"create_at"`
+}
+</code></pre>
+
+<p>Without tags, JSON keys match the Go field name exactly. Tags let you customize:</p>
+<ul>
+<li><code>\1</code> — use <code>\1</code> as the JSON key</li>
+<li><code>\1</code> — omit the field if it's the zero value</li>
+<li><code>\1</code> — never include in JSON</li>
+</ul>
+
+<h2>Dynamic JSON with `interface{}`</h2>
+
+<p>When you don't know the JSON structure ahead of time:</p>
+
+<pre><code>
+var root map[string]interface{}
+json.Unmarshal(data, &amp;root)
+
+// Access nested fields with type assertions
+if content, ok := root["content"]; ok {
+    if contentMap, ok := content.(map[string]interface{}); ok {
+        rec := contentMap["recommendation"]
+    }
+}
+</code></pre>
+
+<p><code>\1</code> can hold any JSON value. You type-assert to get the concrete type.</p>
+
+<h2>Writing JSON to a file</h2>
+
+<pre><code>
+func writeJSON(path string, v interface{}) error {
+    data, err := json.MarshalIndent(v, "", "  ")
+    if err != nil {
+        return err
+    }
+    return os.WriteFile(path, data, 0644)
+}
+</code></pre>
+
+<h2>Building JSON from maps</h2>
+
+<pre><code>
+bodyMap := map[string]interface{}{
+    "complianceState":  "Non Compliant",
+    "resourceLocation": row.resourceLocation,
+}
+
+bodyBytes, err := json.Marshal(bodyMap)
+</code></pre>
+
+<h2>JSON arrays</h2>
+
+<p>A JSON array maps to a Go slice:</p>
+
+<pre><code>
+var policies []Policy
+json.Unmarshal(fileBytes, &amp;policies)
+</code></pre>
+
+<h2>`json.NewDecoder` — streaming JSON</h2>
+
+<p>For reading JSON from an <code>\1</code> (like HTTP response body):</p>
+
+<pre><code>
+decoder := json.NewDecoder(resp.Body)
+var result MyStruct
+err := decoder.Decode(&amp;result)
+</code></pre>
+<div class="nav-buttons"><a href="18.html" class="nav-btn">&larr; 18. File I/O</a><a href="20.html" class="nav-btn">20. Calling REST APIs &rarr;</a></div>
+    </main>
+</div>
+</body>
+</html>

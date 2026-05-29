@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>23. Caching — Learning Go</title>
+    <link rel="stylesheet" href="../style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="topic-layout">
+    <div class="sidebar">
+        <div class="sidebar-brand"><a href="../index.html">Learning <span>Go</span></a></div>
+        <nav class="sidebar-nav">
+            <div class="nav-group">Phase 1 — Basics</div>
+            <a href="01.html">01. Package, main & running a program</a>
+            <a href="02.html">02. Imports</a>
+            <a href="03.html">03. Variables, types & zero values</a>
+            <a href="04.html">04. Syntax essentials</a>
+            <div class="nav-group">Phase 2 — Data & Behavior</div>
+            <a href="05.html">05. Structs</a>
+            <a href="06.html">06. Methods on structs</a>
+            <a href="07.html">07. Interfaces</a>
+            <a href="08.html">08. Pointers vs values</a>
+            <div class="nav-group">Phase 3 — Control Flow</div>
+            <a href="09.html">09. Control flow</a>
+            <a href="10.html">10. Error handling</a>
+            <div class="nav-group">Phase 4 — Data Structures</div>
+            <a href="11.html">11. Slices</a>
+            <a href="12.html">12. Maps</a>
+            <a href="13.html">13. Strings</a>
+            <div class="nav-group">Phase 5 — Concurrency</div>
+            <a href="14.html">14. Goroutines</a>
+            <a href="15.html">15. Channels</a>
+            <a href="16.html">16. WaitGroup & Mutex</a>
+            <a href="17.html">17. Semaphore pattern</a>
+            <div class="nav-group">Phase 6 — I/O & Systems</div>
+            <a href="18.html">18. File I/O</a>
+            <a href="19.html">19. JSON</a>
+            <a href="20.html">20. Calling REST APIs</a>
+            <a href="21.html">21. Database — Postgres</a>
+            <a href="22.html">22. Configuration</a>
+            <div class="nav-group">Phase 7 — Advanced</div>
+            <a href="23.html" class="active">23. Caching</a>
+            <a href="24.html">24. Logging</a>
+            <a href="25.html">25. Project structure</a>
+            <a href="26.html">26. Full code walkthrough</a>
+        </nav>
+    </div>
+    <main class="topic-content">
+        <div class="topic-header">
+            <div class="num">Topic 23</div>
+            <h1>Caching</h1>
+        </div>
+
+<h2>In-memory caching with `sync.Once`</h2>
+
+<p>The simplest caching pattern — compute once, return cached result on subsequent calls:</p>
+
+<pre><code>
+type Loader struct {
+    onceBuiltinDefs      sync.Once
+    cachedBuiltinDefs    []BuiltinPolicyDefinition
+    cachedBuiltinDefsErr error
+}
+
+func (l *Loader) getBuiltinPolicyDefinitions() ([]BuiltinPolicyDefinition, error) {
+    l.onceBuiltinDefs.Do(func() {
+        l.cachedBuiltinDefs, l.cachedBuiltinDefsErr = utils.ReadJsonFiles[BuiltinPolicyDefinition](l.cfg.BuiltinPolicyMetadataFilePath)
+    })
+    return l.cachedBuiltinDefs, l.cachedBuiltinDefsErr
+}
+</code></pre>
+
+<p>The function inside <code>\1</code> runs exactly once — all subsequent calls return the cached values immediately. Thread-safe by design.</p>
+
+<h2>Caching pattern with a map</h2>
+
+<pre><code>
+type Cache struct {
+    mu    sync.RWMutex
+    items map[string]CacheItem
+}
+
+type CacheItem struct {
+    value     interface{}
+    expiresAt time.Time
+}
+
+func (c *Cache) Get(key string) (interface{}, bool) {
+    c.mu.RLock()
+    defer c.mu.RUnlock()
+    item, ok := c.items[key]
+    if !ok || time.Now().After(item.expiresAt) {
+        return nil, false
+    }
+    return item.value, true
+}
+
+func (c *Cache) Set(key string, value interface{}, ttl time.Duration) {
+    c.mu.Lock()
+    defer c.mu.Unlock()
+    c.items[key] = CacheItem{
+        value:     value,
+        expiresAt: time.Now().Add(ttl),
+    }
+}
+</code></pre>
+
+<h2>`sync.Map` — concurrent map without explicit locking</h2>
+
+<p>For caches with many goroutines reading/writing different keys:</p>
+
+<pre><code>
+var cache sync.Map
+
+// Store
+cache.Store("key", value)
+
+// Load
+val, ok := cache.Load("key")
+if ok {
+    result := val.(MyType)    // type assertion needed
+}
+
+// LoadOrStore — get existing or store new
+actual, loaded := cache.LoadOrStore("key", newValue)
+
+// Delete
+cache.Delete("key")
+</code></pre>
+
+<p>When to use <code>\1</code> vs <code>\1</code> + <code>\1</code>:</p>
+<ul>
+<li><code>\1</code>: keys are mostly stable, many goroutines read different keys, few writes</li>
+<li><code>\1</code> + <code>\1</code>: general purpose, more control</li>
+</ul>
+
+<h2>TTL (Time To Live) strategies</h2>
+
+<p><strong>\1</strong></p>
+<pre><code>
+if time.Now().After(item.expiresAt) {
+    delete(cache, key)
+    return nil, false
+}
+</code></pre>
+
+<p><strong>\1</strong></p>
+<pre><code>
+go func() {
+    ticker := time.NewTicker(1 * time.Minute)
+    for range ticker.C {
+        cleanExpiredEntries()
+    }
+}()
+</code></pre>
+
+<h2>Your codebase's approach</h2>
+
+<p>Your <code>\1</code> uses <code>\1</code> per data source — each JSON file is read at most once per run. This is the simplest and most effective pattern when data doesn't change during a run.</p>
+<div class="nav-buttons"><a href="22.html" class="nav-btn">&larr; 22. Configuration</a><a href="24.html" class="nav-btn">24. Logging &rarr;</a></div>
+    </main>
+</div>
+</body>
+</html>

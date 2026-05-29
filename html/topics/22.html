@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>22. Configuration — Learning Go</title>
+    <link rel="stylesheet" href="../style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="topic-layout">
+    <div class="sidebar">
+        <div class="sidebar-brand"><a href="../index.html">Learning <span>Go</span></a></div>
+        <nav class="sidebar-nav">
+            <div class="nav-group">Phase 1 — Basics</div>
+            <a href="01.html">01. Package, main & running a program</a>
+            <a href="02.html">02. Imports</a>
+            <a href="03.html">03. Variables, types & zero values</a>
+            <a href="04.html">04. Syntax essentials</a>
+            <div class="nav-group">Phase 2 — Data & Behavior</div>
+            <a href="05.html">05. Structs</a>
+            <a href="06.html">06. Methods on structs</a>
+            <a href="07.html">07. Interfaces</a>
+            <a href="08.html">08. Pointers vs values</a>
+            <div class="nav-group">Phase 3 — Control Flow</div>
+            <a href="09.html">09. Control flow</a>
+            <a href="10.html">10. Error handling</a>
+            <div class="nav-group">Phase 4 — Data Structures</div>
+            <a href="11.html">11. Slices</a>
+            <a href="12.html">12. Maps</a>
+            <a href="13.html">13. Strings</a>
+            <div class="nav-group">Phase 5 — Concurrency</div>
+            <a href="14.html">14. Goroutines</a>
+            <a href="15.html">15. Channels</a>
+            <a href="16.html">16. WaitGroup & Mutex</a>
+            <a href="17.html">17. Semaphore pattern</a>
+            <div class="nav-group">Phase 6 — I/O & Systems</div>
+            <a href="18.html">18. File I/O</a>
+            <a href="19.html">19. JSON</a>
+            <a href="20.html">20. Calling REST APIs</a>
+            <a href="21.html">21. Database — Postgres</a>
+            <a href="22.html" class="active">22. Configuration</a>
+            <div class="nav-group">Phase 7 — Advanced</div>
+            <a href="23.html">23. Caching</a>
+            <a href="24.html">24. Logging</a>
+            <a href="25.html">25. Project structure</a>
+            <a href="26.html">26. Full code walkthrough</a>
+        </nav>
+    </div>
+    <main class="topic-content">
+        <div class="topic-header">
+            <div class="num">Topic 22</div>
+            <h1>Configuration</h1>
+        </div>
+
+<h2>YAML config bound to a struct</h2>
+
+<p>Define a struct with <code>\1</code> tags:</p>
+
+<pre><code>
+type ApplicationConfig struct {
+    LoggerConfig                        common.LoggerConfig `yaml:"loggerConfig,omitempty"`
+    PostgresConfig                      postgres.Config     `yaml:"postgresConfig,omitempty"`
+    ReleaseMetadataDirPath              string              `yaml:"releaseMetadataDirPath,omitempty"`
+    PolicyDefinitionsDirPaths           []string            `yaml:"policyDefinitionsDirPaths,omitempty"`
+    RecommendationApiBaseUrl            string              `yaml:"recommendationApiBaseUrl,omitempty"`
+    RecommendationApiThreads            int                 `yaml:"recommendationApiThreads,omitempty"`
+}
+</code></pre>
+
+<p>The YAML file maps directly to this struct:</p>
+
+<pre><code>
+loggerConfig:
+  level: info
+postgresConfig:
+  host: localhost
+  port: 5432
+releaseMetadataDirPath: "./data/releases"
+policyDefinitionsDirPaths:
+  - "./policies/azure"
+  - "./policies/aws"
+recommendationApiThreads: 5
+</code></pre>
+
+<h2>Reading the config</h2>
+
+<pre><code>
+func NewApplicationConfig() ApplicationConfig {
+    var configPath string
+    flag.StringVar(&amp;configPath, "config", DefaultConfigPath, "path to config file")
+    flag.Parse()
+
+    var config ApplicationConfig
+    err := common.ReadYamlConfig(configPath, &amp;config)
+    if err != nil {
+        log.Fatalf("Error reading YAML config: %v", err)
+    }
+    return config
+}
+</code></pre>
+
+<h2>Command-line flags with `flag` package</h2>
+
+<pre><code>
+import "flag"
+
+var configPath string
+flag.StringVar(&amp;configPath, "config", DefaultConfigPath, "path to config file")
+flag.Parse()
+</code></pre>
+
+<ul>
+<li><code>\1</code> — the flag name (used as <code>\1</code>)</li>
+<li><code>\1</code> — default value if flag not provided</li>
+<li><code>\1</code> — help text</li>
+</ul>
+
+<p>Run with: <code>\1</code></p>
+
+<h2>`os.Args` — raw command-line arguments</h2>
+
+<pre><code>
+args := os.Args        // []string, first element is the program name
+fmt.Println(args[0])   // "./my-program"
+fmt.Println(args[1])   // first argument
+</code></pre>
+
+<p><code>\1</code> package is preferred over raw <code>\1</code> for structured argument parsing.</p>
+
+<h2>Constants for defaults</h2>
+
+<pre><code>
+const (
+    DefaultConfigPath = "internal/config_files/policy_loader.yaml"
+)
+</code></pre>
+
+<h2>Nested config structs</h2>
+
+<p>Configs can embed other config structs for organization:</p>
+
+<pre><code>
+type ApplicationConfig struct {
+    LoggerConfig   common.LoggerConfig `yaml:"loggerConfig,omitempty"`
+    PostgresConfig postgres.Config     `yaml:"postgresConfig,omitempty"`
+}
+</code></pre>
+
+<p>Each nested struct has its own yaml tags.</p>
+
+<h2>`omitempty` tag option</h2>
+
+<pre><code>
+`yaml:"dbHost,omitempty"`
+</code></pre>
+
+<p>When marshaling: omits the field if it's the zero value.</p>
+<p>When unmarshaling: if the key is missing from YAML, the field keeps its zero value.</p>
+<div class="nav-buttons"><a href="21.html" class="nav-btn">&larr; 21. Database — Postgres</a><a href="23.html" class="nav-btn">23. Caching &rarr;</a></div>
+    </main>
+</div>
+</body>
+</html>

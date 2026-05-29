@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>13. Strings — Learning Go</title>
+    <link rel="stylesheet" href="../style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="topic-layout">
+    <div class="sidebar">
+        <div class="sidebar-brand"><a href="../index.html">Learning <span>Go</span></a></div>
+        <nav class="sidebar-nav">
+            <div class="nav-group">Phase 1 — Basics</div>
+            <a href="01.html">01. Package, main & running a program</a>
+            <a href="02.html">02. Imports</a>
+            <a href="03.html">03. Variables, types & zero values</a>
+            <a href="04.html">04. Syntax essentials</a>
+            <div class="nav-group">Phase 2 — Data & Behavior</div>
+            <a href="05.html">05. Structs</a>
+            <a href="06.html">06. Methods on structs</a>
+            <a href="07.html">07. Interfaces</a>
+            <a href="08.html">08. Pointers vs values</a>
+            <div class="nav-group">Phase 3 — Control Flow</div>
+            <a href="09.html">09. Control flow</a>
+            <a href="10.html">10. Error handling</a>
+            <div class="nav-group">Phase 4 — Data Structures</div>
+            <a href="11.html">11. Slices</a>
+            <a href="12.html">12. Maps</a>
+            <a href="13.html" class="active">13. Strings</a>
+            <div class="nav-group">Phase 5 — Concurrency</div>
+            <a href="14.html">14. Goroutines</a>
+            <a href="15.html">15. Channels</a>
+            <a href="16.html">16. WaitGroup & Mutex</a>
+            <a href="17.html">17. Semaphore pattern</a>
+            <div class="nav-group">Phase 6 — I/O & Systems</div>
+            <a href="18.html">18. File I/O</a>
+            <a href="19.html">19. JSON</a>
+            <a href="20.html">20. Calling REST APIs</a>
+            <a href="21.html">21. Database — Postgres</a>
+            <a href="22.html">22. Configuration</a>
+            <div class="nav-group">Phase 7 — Advanced</div>
+            <a href="23.html">23. Caching</a>
+            <a href="24.html">24. Logging</a>
+            <a href="25.html">25. Project structure</a>
+            <a href="26.html">26. Full code walkthrough</a>
+        </nav>
+    </div>
+    <main class="topic-content">
+        <div class="topic-header">
+            <div class="num">Topic 13</div>
+            <h1>Strings</h1>
+        </div>
+
+<h2>Strings are immutable</h2>
+
+<p>Once created, a string cannot be changed. Operations return new strings.</p>
+
+<h2>The `strings` package</h2>
+
+<p>Most string operations live in the <code>\1</code> standard library package:</p>
+
+<pre><code>
+import "strings"
+</code></pre>
+
+<p><strong>\1</strong></p>
+
+<pre><code>
+strings.ToLower("AWS")                    // "aws"
+strings.TrimSpace("  hello  ")            // "hello"
+strings.Contains(lower, "_aws_")          // true/false
+strings.HasPrefix(token, "Bearer ")       // true/false
+strings.HasSuffix(name, ".json")          // true/false
+strings.Split(policyId, "/")              // []string{"a", "b", "c"}
+strings.Join(parts[:i], "/")              // "a/b"
+strings.ReplaceAll(resourceType, "/", "_") // replace all occurrences
+strings.TrimSuffix(file.Name(), ".json")  // remove suffix
+strings.EqualFold("AWS", "aws")           // case-insensitive equal
+</code></pre>
+
+<h2>`fmt.Sprintf` — formatted strings</h2>
+
+<p>Like Java's <code>\1</code>:</p>
+
+<pre><code>
+url := fmt.Sprintf("%s/api/recommendation/v3/policy/%s?cloudprovider=%s",
+    baseUrl, row.policyId, row.cloudProvider())
+
+msg := fmt.Sprintf("HTTP %d: %s", resp.StatusCode, body)
+</code></pre>
+
+<p>Common verbs:</p>
+<ul>
+<li><code>\1</code> — string</li>
+<li><code>\1</code> — integer</li>
+<li><code>\1</code> — default format (works for any type)</li>
+<li><code>\1</code> — wrap error (only in <code>\1</code>)</li>
+<li><code>\1</code> — quoted string</li>
+</ul>
+
+<h2>`fmt.Errorf` — creating error messages</h2>
+
+<pre><code>
+return fmt.Errorf("missing column %q in CSV", required)
+return fmt.Errorf("marshal request body: %w", err)
+</code></pre>
+
+<h2>String concatenation</h2>
+
+<p><strong>\1</strong></p>
+<pre><code>
+name := r.policyId + "_" + r.cloudProvider()
+</code></pre>
+
+<p><strong>\1</strong> — efficient for building strings in a loop:</p>
+<pre><code>
+var b strings.Builder
+for _, item := range items {
+    b.WriteString(item)
+    b.WriteString(", ")
+}
+result := b.String()
+</code></pre>
+
+<h2>Converting between types</h2>
+
+<pre><code>
+import "strconv"
+
+s := strconv.Itoa(42)        // int to string: "42"
+n, err := strconv.Atoi("42") // string to int: 42
+</code></pre>
+
+<h2>String comparison</h2>
+
+<pre><code>
+if name == "aws" { ... }                    // exact match
+if strings.EqualFold(parts[2], "custom") { ... }  // case-insensitive
+</code></pre>
+<div class="nav-buttons"><a href="12.html" class="nav-btn">&larr; 12. Maps</a><a href="14.html" class="nav-btn">14. Goroutines &rarr;</a></div>
+    </main>
+</div>
+</body>
+</html>

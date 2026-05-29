@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>12. Maps — Learning Go</title>
+    <link rel="stylesheet" href="../style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="topic-layout">
+    <div class="sidebar">
+        <div class="sidebar-brand"><a href="../index.html">Learning <span>Go</span></a></div>
+        <nav class="sidebar-nav">
+            <div class="nav-group">Phase 1 — Basics</div>
+            <a href="01.html">01. Package, main & running a program</a>
+            <a href="02.html">02. Imports</a>
+            <a href="03.html">03. Variables, types & zero values</a>
+            <a href="04.html">04. Syntax essentials</a>
+            <div class="nav-group">Phase 2 — Data & Behavior</div>
+            <a href="05.html">05. Structs</a>
+            <a href="06.html">06. Methods on structs</a>
+            <a href="07.html">07. Interfaces</a>
+            <a href="08.html">08. Pointers vs values</a>
+            <div class="nav-group">Phase 3 — Control Flow</div>
+            <a href="09.html">09. Control flow</a>
+            <a href="10.html">10. Error handling</a>
+            <div class="nav-group">Phase 4 — Data Structures</div>
+            <a href="11.html">11. Slices</a>
+            <a href="12.html" class="active">12. Maps</a>
+            <a href="13.html">13. Strings</a>
+            <div class="nav-group">Phase 5 — Concurrency</div>
+            <a href="14.html">14. Goroutines</a>
+            <a href="15.html">15. Channels</a>
+            <a href="16.html">16. WaitGroup & Mutex</a>
+            <a href="17.html">17. Semaphore pattern</a>
+            <div class="nav-group">Phase 6 — I/O & Systems</div>
+            <a href="18.html">18. File I/O</a>
+            <a href="19.html">19. JSON</a>
+            <a href="20.html">20. Calling REST APIs</a>
+            <a href="21.html">21. Database — Postgres</a>
+            <a href="22.html">22. Configuration</a>
+            <div class="nav-group">Phase 7 — Advanced</div>
+            <a href="23.html">23. Caching</a>
+            <a href="24.html">24. Logging</a>
+            <a href="25.html">25. Project structure</a>
+            <a href="26.html">26. Full code walkthrough</a>
+        </nav>
+    </div>
+    <main class="topic-content">
+        <div class="topic-header">
+            <div class="num">Topic 12</div>
+            <h1>Maps</h1>
+        </div>
+
+<h2>What is a map?</h2>
+
+<p>A map is a key-value data structure — Go's built-in hash map.</p>
+
+<h2>Declaring maps</h2>
+
+<pre><code>
+idx := map[string]int{}                          // empty map (literal)
+builtinPoliciesMap := make(map[string]BuiltinPolicyDefinition)  // using make
+</code></pre>
+
+<h2>Adding entries</h2>
+
+<pre><code>
+idx[strings.TrimSpace(col)] = i
+builtinPoliciesMap[key] = builtInPolicy
+</code></pre>
+
+<h2>Reading entries</h2>
+
+<pre><code>
+value := idx["policy_id"]
+</code></pre>
+
+<p>If the key doesn't exist, you get the <strong>\1</strong> of the value type (0 for int, "" for string, nil for pointers).</p>
+
+<h2>Checking if a key exists</h2>
+
+<pre><code>
+if _, ok := idx[required]; !ok {
+    return nil, fmt.Errorf("missing column %q in CSV", required)
+}
+</code></pre>
+
+<p>The second return value <code>\1</code> is a bool — <code>\1</code> if key exists, <code>\1</code> if not. This is called the "comma ok" idiom.</p>
+
+<h2>Iterating</h2>
+
+<pre><code>
+for key, value := range frameworkMap {
+    fmt.Println(key, value)
+}
+</code></pre>
+
+<p><strong>\1</strong> Map iteration order is random in Go — not insertion order, not sorted.</p>
+
+<h2>Map of slices</h2>
+
+<pre><code>
+providerSets := make(map[string]map[string]struct{})
+
+index := make(map[string][]string)
+index[d.Name()] = append(index[d.Name()], path)
+</code></pre>
+
+<h2>Deleting a key</h2>
+
+<pre><code>
+delete(myMap, "someKey")
+</code></pre>
+
+<h2>Zero value of a map</h2>
+
+<pre><code>
+var m map[string]int    // nil map
+m["key"] = 1            // PANIC — cannot write to nil map
+</code></pre>
+
+<p>Always initialize with <code>\1</code> or a literal before writing:</p>
+
+<pre><code>
+m := make(map[string]int)
+m["key"] = 1    // fine
+</code></pre>
+
+<p>Reading from a nil map is safe (returns zero value), but writing panics.</p>
+
+<h2>`struct{}` as map value (sets)</h2>
+
+<p>When you only care about keys (set behavior), use <code>\1</code> as value — it takes zero memory:</p>
+
+<pre><code>
+seen := make(map[string]struct{})
+seen["aws"] = struct{}{}
+
+if _, exists := seen["aws"]; exists {
+    // it's in the set
+}
+</code></pre>
+<div class="nav-buttons"><a href="11.html" class="nav-btn">&larr; 11. Slices</a><a href="13.html" class="nav-btn">13. Strings &rarr;</a></div>
+    </main>
+</div>
+</body>
+</html>

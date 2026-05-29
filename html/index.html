@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Learning Go</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<div class="hero">
+    <h1>Learning <span>Go</span></h1>
+    <p>A structured guide through Go fundamentals, built on real production code from the policy_db_sync project.</p>
+    <div class="badge">26 Topics &bull; 7 Phases &bull; Real Code Examples</div>
+</div>
+
+<div class="container">
+
+    <!-- Phase 1 -->
+    <div class="phase">
+        <div class="phase-header">
+            <div class="phase-number">1</div>
+            <div class="phase-title">Basics — Entry Point & Structure</div>
+        </div>
+        <div class="topics-grid">
+            <a href="topics/01.html" class="topic-card">
+                <div class="topic-num">Topic 01</div>
+                <div class="topic-name">Package, main & running a program</div>
+                <div class="topic-desc">package main, func main(), go run, go build</div>
+            </a>
+            <a href="topics/02.html" class="topic-card">
+                <div class="topic-num">Topic 02</div>
+                <div class="topic-name">Imports</div>
+                <div class="topic-desc">Standard library vs internal packages, aliases</div>
+            </a>
+            <a href="topics/03.html" class="topic-card">
+                <div class="topic-num">Topic 03</div>
+                <div class="topic-name">Variables, types & zero values</div>
+                <div class="topic-desc">:=, var, type system, type inference</div>
+            </a>
+            <a href="topics/04.html" class="topic-card">
+                <div class="topic-num">Topic 04</div>
+                <div class="topic-name">Syntax essentials</div>
+                <div class="topic-desc">No semicolons, braces rules, exported vs unexported</div>
+            </a>
+        </div>
+    </div>
+
+    <!-- Phase 2 -->
+    <div class="phase">
+        <div class="phase-header">
+            <div class="phase-number">2</div>
+            <div class="phase-title">Data & Behavior — No Classes in Go</div>
+        </div>
+        <div class="topics-grid">
+            <a href="topics/05.html" class="topic-card">
+                <div class="topic-num">Topic 05</div>
+                <div class="topic-name">Structs</div>
+                <div class="topic-desc">Data models, struct literals, nesting, JSON tags</div>
+            </a>
+            <a href="topics/06.html" class="topic-card">
+                <div class="topic-num">Topic 06</div>
+                <div class="topic-name">Methods on structs</div>
+                <div class="topic-desc">Receiver functions, pointer vs value receiver</div>
+            </a>
+            <a href="topics/07.html" class="topic-card">
+                <div class="topic-num">Topic 07</div>
+                <div class="topic-name">Interfaces</div>
+                <div class="topic-desc">Implicit implementation, type assertions</div>
+            </a>
+            <a href="topics/08.html" class="topic-card">
+                <div class="topic-num">Topic 08</div>
+                <div class="topic-name">Pointers vs values</div>
+                <div class="topic-desc">When Go copies, * and &, nil pointers</div>
+            </a>
+        </div>
+    </div>
+
+    <!-- Phase 3 -->
+    <div class="phase">
+        <div class="phase-header">
+            <div class="phase-number">3</div>
+            <div class="phase-title">Control Flow & Error Handling</div>
+        </div>
+        <div class="topics-grid">
+            <a href="topics/09.html" class="topic-card">
+                <div class="topic-num">Topic 09</div>
+                <div class="topic-name">Control flow</div>
+                <div class="topic-desc">if, for, switch, defer, range</div>
+            </a>
+            <a href="topics/10.html" class="topic-card">
+                <div class="topic-num">Topic 10</div>
+                <div class="topic-name">Error handling</div>
+                <div class="topic-desc">Multiple returns, error interface, wrapping</div>
+            </a>
+        </div>
+    </div>
+
+    <!-- Phase 4 -->
+    <div class="phase">
+        <div class="phase-header">
+            <div class="phase-number">4</div>
+            <div class="phase-title">Data Structures</div>
+        </div>
+        <div class="topics-grid">
+            <a href="topics/11.html" class="topic-card">
+                <div class="topic-num">Topic 11</div>
+                <div class="topic-name">Slices</div>
+                <div class="topic-desc">Dynamic arrays, append, len, cap</div>
+            </a>
+            <a href="topics/12.html" class="topic-card">
+                <div class="topic-num">Topic 12</div>
+                <div class="topic-name">Maps</div>
+                <div class="topic-desc">Key-value store, comma-ok idiom</div>
+            </a>
+            <a href="topics/13.html" class="topic-card">
+                <div class="topic-num">Topic 13</div>
+                <div class="topic-name">Strings</div>
+                <div class="topic-desc">strings package, fmt.Sprintf, builders</div>
+            </a>
+        </div>
+    </div>
+
+    <!-- Phase 5 -->
+    <div class="phase">
+        <div class="phase-header">
+            <div class="phase-number">5</div>
+            <div class="phase-title">Concurrency — Multithreading</div>
+        </div>
+        <div class="topics-grid">
+            <a href="topics/14.html" class="topic-card">
+                <div class="topic-num">Topic 14</div>
+                <div class="topic-name">Goroutines</div>
+                <div class="topic-desc">Lightweight threads, go func(), closures</div>
+            </a>
+            <a href="topics/15.html" class="topic-card">
+                <div class="topic-num">Topic 15</div>
+                <div class="topic-name">Channels</div>
+                <div class="topic-desc">Buffered vs unbuffered, send & receive</div>
+            </a>
+            <a href="topics/16.html" class="topic-card">
+                <div class="topic-num">Topic 16</div>
+                <div class="topic-name">WaitGroup & Mutex</div>
+                <div class="topic-desc">Waiting for goroutines, protecting shared data</div>
+            </a>
+            <a href="topics/17.html" class="topic-card">
+                <div class="topic-num">Topic 17</div>
+                <div class="topic-name">Semaphore pattern</div>
+                <div class="topic-desc">Controlling max parallelism</div>
+            </a>
+        </div>
+    </div>
+
+    <!-- Phase 6 -->
+    <div class="phase">
+        <div class="phase-header">
+            <div class="phase-number">6</div>
+            <div class="phase-title">I/O & External Systems</div>
+        </div>
+        <div class="topics-grid">
+            <a href="topics/18.html" class="topic-card">
+                <div class="topic-num">Topic 18</div>
+                <div class="topic-name">File I/O</div>
+                <div class="topic-desc">Reading CSV, writing files, filepath</div>
+            </a>
+            <a href="topics/19.html" class="topic-card">
+                <div class="topic-num">Topic 19</div>
+                <div class="topic-name">JSON</div>
+                <div class="topic-desc">Marshal/Unmarshal, struct tags, dynamic JSON</div>
+            </a>
+            <a href="topics/20.html" class="topic-card">
+                <div class="topic-num">Topic 20</div>
+                <div class="topic-name">Calling REST APIs</div>
+                <div class="topic-desc">net/http, requests, headers, timeouts</div>
+            </a>
+            <a href="topics/21.html" class="topic-card">
+                <div class="topic-num">Topic 21</div>
+                <div class="topic-name">Database — Postgres</div>
+                <div class="topic-desc">Transactions, bulk insert, COPY</div>
+            </a>
+            <a href="topics/22.html" class="topic-card">
+                <div class="topic-num">Topic 22</div>
+                <div class="topic-name">Configuration</div>
+                <div class="topic-desc">YAML binding, flags, os.Args</div>
+            </a>
+        </div>
+    </div>
+
+    <!-- Phase 7 -->
+    <div class="phase">
+        <div class="phase-header">
+            <div class="phase-number">7</div>
+            <div class="phase-title">Advanced & Production</div>
+        </div>
+        <div class="topics-grid">
+            <a href="topics/23.html" class="topic-card">
+                <div class="topic-num">Topic 23</div>
+                <div class="topic-name">Caching</div>
+                <div class="topic-desc">sync.Once, sync.Map, TTL patterns</div>
+            </a>
+            <a href="topics/24.html" class="topic-card">
+                <div class="topic-num">Topic 24</div>
+                <div class="topic-name">Logging</div>
+                <div class="topic-desc">log package, structured logging with zap</div>
+            </a>
+            <a href="topics/25.html" class="topic-card">
+                <div class="topic-num">Topic 25</div>
+                <div class="topic-name">Project structure</div>
+                <div class="topic-desc">go.mod, internal/, cmd/, modules</div>
+            </a>
+            <a href="topics/26.html" class="topic-card">
+                <div class="topic-num">Topic 26</div>
+                <div class="topic-name">Full code walkthrough</div>
+                <div class="topic-desc">End-to-end reading connecting all topics</div>
+            </a>
+        </div>
+    </div>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>24. Logging — Learning Go</title>
+    <link rel="stylesheet" href="../style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="topic-layout">
+    <div class="sidebar">
+        <div class="sidebar-brand"><a href="../index.html">Learning <span>Go</span></a></div>
+        <nav class="sidebar-nav">
+            <div class="nav-group">Phase 1 — Basics</div>
+            <a href="01.html">01. Package, main & running a program</a>
+            <a href="02.html">02. Imports</a>
+            <a href="03.html">03. Variables, types & zero values</a>
+            <a href="04.html">04. Syntax essentials</a>
+            <div class="nav-group">Phase 2 — Data & Behavior</div>
+            <a href="05.html">05. Structs</a>
+            <a href="06.html">06. Methods on structs</a>
+            <a href="07.html">07. Interfaces</a>
+            <a href="08.html">08. Pointers vs values</a>
+            <div class="nav-group">Phase 3 — Control Flow</div>
+            <a href="09.html">09. Control flow</a>
+            <a href="10.html">10. Error handling</a>
+            <div class="nav-group">Phase 4 — Data Structures</div>
+            <a href="11.html">11. Slices</a>
+            <a href="12.html">12. Maps</a>
+            <a href="13.html">13. Strings</a>
+            <div class="nav-group">Phase 5 — Concurrency</div>
+            <a href="14.html">14. Goroutines</a>
+            <a href="15.html">15. Channels</a>
+            <a href="16.html">16. WaitGroup & Mutex</a>
+            <a href="17.html">17. Semaphore pattern</a>
+            <div class="nav-group">Phase 6 — I/O & Systems</div>
+            <a href="18.html">18. File I/O</a>
+            <a href="19.html">19. JSON</a>
+            <a href="20.html">20. Calling REST APIs</a>
+            <a href="21.html">21. Database — Postgres</a>
+            <a href="22.html">22. Configuration</a>
+            <div class="nav-group">Phase 7 — Advanced</div>
+            <a href="23.html">23. Caching</a>
+            <a href="24.html" class="active">24. Logging</a>
+            <a href="25.html">25. Project structure</a>
+            <a href="26.html">26. Full code walkthrough</a>
+        </nav>
+    </div>
+    <main class="topic-content">
+        <div class="topic-header">
+            <div class="num">Topic 24</div>
+            <h1>Logging</h1>
+        </div>
+
+<h2>Standard `log` package</h2>
+
+<p>Go's built-in logging — simple but limited:</p>
+
+<pre><code>
+import "log"
+
+log.Println("server started")                    // with timestamp
+log.Printf("Loaded %d rows from CSV", len(rows)) // formatted
+log.Fatal("Initialization failure")              // logs + os.Exit(1)
+log.Fatalf("failed to load CSV: %v", err)        // formatted + exit
+</code></pre>
+
+<p><code>\1</code> and <code>\1</code> log the message and immediately terminate the program.</p>
+
+<h2>Structured logging with `zap`</h2>
+
+<p>Your codebase uses Uber's <code>\1</code> library — high-performance structured logging:</p>
+
+<pre><code>
+import "go.uber.org/zap"
+
+logger, _ := zap.NewProduction()
+defer logger.Sync()
+
+logger.Info("Loading tenant metadata",
+    zap.String("filePath", tenantMetadataFilePath),
+    zap.String("environment", environment),
+)
+
+logger.Error("failed to open policy file",
+    zap.String("file", file.Name()),
+    zap.Error(err),
+)
+
+logger.Warn("Some builtin policies were skipped",
+    zap.Int("skipped", skippedCount),
+    zap.Int("loaded", len(policies)),
+)
+</code></pre>
+
+<h2>Log levels</h2>
+
+<pre><code>
+logger.Debug(...)   // detailed debugging
+logger.Info(...)    // general information
+logger.Warn(...)    // something unexpected but not fatal
+logger.Error(...)   // something failed
+logger.Fatal(...)   // something failed + os.Exit(1)
+</code></pre>
+
+<h2>Structured fields with `zap`</h2>
+
+<p>Instead of formatting strings, you attach typed fields:</p>
+
+<pre><code>
+zap.String("key", value)       // string field
+zap.Int("count", 42)           // integer field
+zap.Duration("time", elapsed)  // duration field
+zap.Error(err)                 // error field (key is automatically "error")
+zap.Bool("enabled", true)      // boolean field
+</code></pre>
+
+<p>Output is JSON — great for log aggregation systems:</p>
+<pre><code>
+{"level":"info","msg":"Loading tenant metadata","filePath":"/data/tenant.json","environment":"dev"}
+</code></pre>
+
+<h2>Timing operations</h2>
+
+<pre><code>
+s := time.Now()
+err = l.saveAllPoliciesToDB(policies)
+l.logger.Info("Time taken to save all policies to DB",
+    zap.Duration("time", time.Since(s)),
+)
+</code></pre>
+
+<h2>Logger as a struct field</h2>
+
+<p>Pass the logger when constructing objects — don't use globals:</p>
+
+<pre><code>
+type Loader struct {
+    logger *zap.Logger
+    // ...
+}
+
+func NewLoader(logger *zap.Logger, ...) (*Loader, error) {
+    return &amp;Loader{
+        logger: logger,
+    }, nil
+}
+</code></pre>
+
+<p>This makes testing easier — you can inject a no-op logger in tests.</p>
+<div class="nav-buttons"><a href="23.html" class="nav-btn">&larr; 23. Caching</a><a href="25.html" class="nav-btn">25. Project structure &rarr;</a></div>
+    </main>
+</div>
+</body>
+</html>
